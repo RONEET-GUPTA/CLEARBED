@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClearBed – Discharge Clearance Prototype</title>
+<style>
+:root{--bg:#f1eef8;--card:#fff;--tx:#1f1a2e;--mu:#6b6580;--p:#4a1a6b;--y:#ffe01b;--bl:#1e63e9;--ok:#1f9d55;--wa:#e6a100;--bad:#d93a3a;--ln:#e2dcf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14101f;--card:#1f1932;--tx:#efeaf9;--mu:#a59dbd;--p:#c9a6f2;--ln:#342b4f}}
+:root[data-theme="dark"]{--bg:#14101f;--card:#1f1932;--tx:#efeaf9;--mu:#a59dbd;--p:#c9a6f2;--ln:#342b4f}
+html,body{height:100%}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Calibri,Arial,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:0 14px 28px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px}
+.logo{font:26px Impact,Anton,sans-serif;color:var(--p);letter-spacing:.5px}.logo b{background:var(--y);color:#4a1a6b;padding:0 7px;border-radius:5px;margin-left:3px}
+.clk{font-size:12px;color:var(--mu);text-align:right}.clk strong{display:block;font-size:17px;color:var(--tx)}
+nav{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--ln);margin-bottom:12px}
+nav button{flex:1;border:0;background:none;padding:9px 4px;border-radius:8px;font:600 14px Calibri,Arial,sans-serif;color:var(--mu);cursor:pointer}
+nav button.on{background:var(--p);color:#fff}:root[data-theme="dark"] nav button.on{color:#14101f}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3{margin:0 0 8px;font:19px Impact,Anton,sans-serif;color:var(--p);letter-spacing:.3px;font-weight:400}
+.id{font-weight:700;font-size:16px}.mu{color:var(--mu);font-size:12.5px}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 14px Calibri,Arial,sans-serif;cursor:pointer;background:var(--p);color:#fff}
+:root[data-theme="dark"] .btn{color:#14101f}
+.btn.y{background:var(--y);color:#4a1a6b}.btn.g{background:var(--ok);color:#fff}.btn.o{background:none;border:1.5px solid var(--p);color:var(--p)}
+.tag{font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--ln);color:var(--mu)}
+.tag.ok{background:#d9f3e4;color:#126b39}.tag.wa{background:#fff0c2;color:#7a5600}.tag.bad{background:#fde0e0;color:#a32222}
+.dots{display:flex;gap:5px;margin-top:8px}.dot{flex:1;font-size:11px;text-align:center;border-radius:7px;padding:4px 2px;background:var(--ln);color:var(--mu)}
+.dot.ok{background:#d9f3e4;color:#126b39}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.chip{border:1.5px solid var(--ln);background:var(--card);border-radius:10px;padding:8px;font:600 13px Calibri,Arial,sans-serif;color:var(--tx);cursor:pointer;text-align:left}
+.chip.on{border-color:var(--p);background:var(--p);color:#fff}:root[data-theme="dark"] .chip.on{color:#14101f}
+.bar{height:9px;border-radius:6px;background:var(--ln);overflow:hidden;margin:8px 0 4px;position:relative}
+.bar i{display:block;height:100%;border-radius:6px}.bar u{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--tx);opacity:.5}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.kp div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 6px;text-align:center}
+.kp b{display:block;font:24px Impact,Anton,sans-serif;font-weight:400;color:var(--p)}.kp span{font-size:11.5px;color:var(--mu)}
+table{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}
+th{font-weight:600;color:var(--mu);font-size:12px}td.h{text-align:left;font-weight:600;font-size:12.5px;width:34%}
+td.c{text-align:center;border-radius:8px;padding:11px 0;font-weight:700;color:#2b1200}
+.al{border-left:4px solid var(--bad);padding:6px 10px;margin-bottom:6px;background:var(--bg);border-radius:6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--p);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;max-width:92%;opacity:0;transition:.25s;pointer-events:none;z-index:5}
+:root[data-theme="dark"] .toast{color:#14101f}.toast.on{opacity:1}
+.note{font-size:11.5px;color:var(--mu);margin:2px 2px 10px}
+</style></head><body><div class="app">
+<header><div class="logo">Clear<b>Bed</b></div><div class="clk">Demo clock (1 sec = 1 min)<strong id="clk"></strong></div></header>
+<nav id="nav"></nav><main id="main"></main></div><div class="toast" id="toast"></div>
+<script>
+const D=[{k:"s",n:"Discharge Summary",sla:30,i:"📝"},{k:"p",n:"Pharmacy Returns",sla:20,i:"💊"},{k:"b",n:"Billing & TPA/Insurance",sla:45,i:"🧾"},{k:"t",n:"Transport/Porter",sla:25,i:"🚑"}];
+const T=[["ward","Ward"],["desk","Dept Desk"],["admin","Admin"]];
+let now=0,tab="ward",dk="b",wf="All",alerts=[],tats=[];
+const B=[{id:"W3-B12",w:"Ward 3"},{id:"W3-B05",w:"Ward 3"},
+{id:"W2-B07",w:"Ward 2",r:-37,c:{s:-19,p:-25}},{id:"W1-B03",w:"Ward 1",r:-14,c:{p:-6}},
+{id:"W1-B09",w:"Ward 1",r:-52,c:{s:-30,p:-40,b:-5,t:-35}},{id:"W2-B11",w:"Ward 2"}].map(b=>({r:null,c:{},e:{},...b}));
+// sample baseline TAT (min) per department x shift: Morning, Evening, Night
+const BASE={s:[42,55,68],p:[28,35,52],b:[78,95,120],t:[30,41,66]},WF={All:1,"Ward 1":.9,"Ward 2":1,"Ward 3":1.15};
+const hm=(h,e)=>{e.hidden=h};
+function clock(){const m=Math.floor(now)+8*60,h=Math.floor(m/60)%24;return String(h).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function pct(b,d){return (now-b.r)/d.sla}
+function col(p){return p>=1?"var(--bad)":p>=.8?"var(--wa)":"var(--ok)"}
+function mm(x){x=Math.round(x);return x<0?"overdue "+(-x)+"m":x+"m left"}
+function check(){B.forEach(b=>{if(b.r==null||b.v!=null)return;D.forEach(d=>{if(b.c[d.k]==null&&!b.e[d.k]&&pct(b,d)>=.8){b.e[d.k]=1;alerts.unshift({id:b.id,d:d.n,at:now,p:Math.round(pct(b,d)*100)})}})})}
+function done(b){return D.every(d=>b.c[d.k]!=null)}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+function ready(id){const b=B.find(x=>x.id==id);b.r=now;b.c={};b.e={};toast("✅ Ready: all 4 departments alerted at the same time · SMS/WhatsApp checklist sent to family");render()}
+function clear_(id,k){B.find(x=>x.id==id).c[k]=now;render()}
+function vac(id){const b=B.find(x=>x.id==id);b.v=now;tats.push(now-b.r);toast("🛏️ Bed vacated · turnaround "+Math.round(now-b.r)+" min logged");render()}
+function scan(){const b=B.find(x=>x.r==null&&x.v==null);b?ready(b.id):toast("No occupied beds left to scan")}
+function ward(){const act=B.filter(b=>b.v==null);let h=`<div class="row" style="margin-bottom:10px"><div class="mu">Ward Doctor view · anonymous Bed IDs only</div><button class="btn y" onclick="scan()">▣ Scan Bed QR</button></div>`;
+act.forEach(b=>{const n=D.filter(d=>b.c[d.k]!=null).length;let st,ac="";
+if(b.r==null){st=`<span class="tag">Occupied</span>`;ac=`<button class="btn" onclick="ready('${b.id}')">Medically Ready</button>`}
+else if(done(b)){st=`<span class="tag ok">All 4 cleared</span>`;ac=`<button class="btn g" onclick="vac('${b.id}')">Bed Vacated</button>`}
+else st=`<span class="tag wa">${n}/4 cleared · ${Math.round(now-b.r)} min</span>`;
+h+=`<div class="card"><div class="row"><div><div class="id">${b.id}</div><div class="mu">${b.w}</div></div><div style="text-align:right">${st}<div style="margin-top:6px">${ac}</div></div></div>`;
+if(b.r!=null)h+=`<div class="dots">${D.map(d=>`<div class="dot ${b.c[d.k]!=null?"ok":""}">${d.i} ${b.c[d.k]!=null?"✓":"…"}</div>`).join("")}</div>`;h+=`</div>`});
+return h+(act.length?"":`<div class="card mu">All beds vacated in this demo.</div>`)}
+function desk(){const d=D.find(x=>x.k==dk);let h=`<div class="chips">${D.map(x=>`<button class="chip ${x.k==dk?"on":""}" onclick="dk='${x.k}';render()">${x.i} ${x.n}</button>`).join("")}</div>`;
+const q=B.filter(b=>b.r!=null&&b.v==null);if(!q.length)h+=`<div class="card mu">No discharge requests yet. Tap “Medically Ready” in the Ward tab.</div>`;
+q.forEach(b=>{const dn=b.c[d.k]!=null,p=pct(b,d),w=Math.min(100,p*100);
+h+=`<div class="card"><div class="row"><div><div class="id">${b.id}</div><div class="mu">${b.w} · SLA ${d.sla} min</div></div>`+
+(dn?`<span class="tag ok">Cleared ✓</span>`:`<button class="btn g" onclick="clear_('${b.id}','${d.k}')">Cleared</button>`)+`</div>`+
+(dn?"":`<div class="bar"><i style="width:${w}%;background:${col(p)}"></i><u></u></div><div class="row mu"><span style="color:${col(p)};font-weight:700">${mm(d.sla-(now-b.r))}</span><span>${p>=.8?"⚠ Escalated to Floor Supervisor":"Timer running"}</span></div>`)+`</div>`});
+return h}
+function admin(){const mean=tats.length?Math.round(tats.reduce((a,b)=>a+b)/tats.length):"–";const inp=B.filter(b=>b.r!=null&&b.v==null).length;
+let h=`<div class="kp"><div><b>${mean}</b><span>Avg TAT (min)<br>NABH limit 180</span></div><div><b>${inp}</b><span>Beds in<br>clearance</span></div><div><b>${alerts.length}</b><span>Supervisor<br>escalations</span></div></div>`;
+h+=`<div class="card"><h3>Bottleneck Heatmap</h3><div class="chips" style="grid-template-columns:repeat(4,1fr)">${Object.keys(WF).map(w=>`<button class="chip ${w==wf?"on":""}" style="text-align:center;padding:6px 2px" onclick="wf='${w}';render()">${w}</button>`).join("")}</div>`;
+h+=`<table><tr><th></th><th>Morning</th><th>Evening</th><th>Night</th></tr>`;
+D.forEach(d=>{h+=`<tr><td class="h">${d.n}</td>`+BASE[d.k].map(v=>{v=Math.round(v*WF[wf]);const a=Math.min(1,(v-20)/110),r=255,g=Math.round(235-a*165),bl=Math.round(120-a*70);return `<td class="c" style="background:rgb(${r},${g},${bl})">${v}</td>`}).join("")+`</tr>`});
+h+=`</table><div class="note">Mean turnaround time (min) per department, ward and shift · sample baseline data for demo</div></div>`;
+h+=`<div class="card"><h3>Supervisor Alerts</h3>`+(alerts.length?alerts.slice(0,4).map(a=>`<div class="al"><b>${a.id}</b> · ${a.d} crossed ${a.p}% of its time limit</div>`).join(""):`<div class="mu">No escalations yet.</div>`)+`</div>`;return h}
+function render(){document.getElementById("clk").textContent=clock();
+document.getElementById("nav").innerHTML=T.map(t=>`<button class="${t[0]==tab?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+document.getElementById("main").innerHTML={ward,desk,admin}[tab]()}
+function go(t){tab=t;render()}
+check();render();
+setInterval(()=>{now+=1;check();render()},1000);
+</script></body></html>
